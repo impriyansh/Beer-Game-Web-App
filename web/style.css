@@ -1,0 +1,195 @@
+:root {
+  color-scheme: light;
+  --surface-0: #f6f6f4;
+  --surface-1: #ffffff;
+  --border: #e2e2de;
+  --grid: #ececea;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --accent: #257de0;
+  /* One color per player. These four were checked to stay easy to tell apart, even for colorblind people. */
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--surface-0);
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+/* Dark mode: same colors, just tuned to look right on a dark background. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111;
+    --surface-1: #191919;
+    --border: #333333;
+    --grid: #2a2a2a;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --accent: #338ced;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --series-4: #d28e05;
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+header.site, main, footer.site { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+header.site { padding-top: 28px; }
+header.site h1 { margin: 0 0 4px; font-size: 1.9rem; }
+header.site p { margin: 0 0 16px; color: var(--text-secondary); max-width: 70ch; }
+footer.site { color: var(--text-secondary); font-size: 0.85rem; padding-bottom: 32px; }
+
+.panel {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+h2 { margin: 0 0 12px; font-size: 1.25rem; }
+h3 { margin: 0 0 6px; font-size: 1rem; }
+
+/* The setup form */
+#setup-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+/* min-width: 0 stops a wide dropdown from pushing a box into its neighbour. */
+fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 14px; margin: 0; min-width: 0; }
+legend { font-weight: 600; padding: 0 4px; }
+/* Each setting gets its name on one line and its box on the next, so nothing can overlap. */
+fieldset label { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 0.9rem; color: var(--text-secondary); }
+fieldset label > input, fieldset label > select { width: 100%; max-width: 100%; font-size: 1rem; color: var(--text-primary); }
+fieldset label[hidden] { display: none; }
+input, select, button { font: inherit; color: inherit; }
+input, select {
+  background: var(--surface-0);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+input[type='number'] { width: 6.5em; }
+select { max-width: 100%; }
+.actions { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; }
+button {
+  border: 1px solid var(--border);
+  background: var(--surface-0);
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* The game screen */
+.game-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.game-head h2 { margin: 0; margin-right: auto; }
+.toggle { color: var(--text-secondary); font-size: 0.9rem; }
+
+.chain {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+.node {
+  position: relative;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--c, var(--text-secondary));
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.node + .node::before {
+  content: '←';
+  position: absolute;
+  left: -10px;
+  top: 40%;
+  transform: translateX(-50%);
+  color: var(--text-secondary);
+}
+.node.you { box-shadow: 0 0 0 2px var(--c); }
+.node dl { display: grid; grid-template-columns: 1fr auto; margin: 0; gap: 2px 8px; font-size: 0.9rem; }
+.node dt { color: var(--text-secondary); }
+.node dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
+.node .big { font-size: 1.8rem; font-weight: 700; margin: 0; }
+.node .sub { margin: 0; color: var(--text-secondary); font-size: 0.85rem; }
+.badge { font-size: 0.7rem; background: var(--c); color: #fff; border-radius: 4px; padding: 1px 5px; vertical-align: middle; }
+
+.order {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface-0);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.order label { display: flex; align-items: center; gap: 8px; }
+.order p { flex-basis: 100%; margin: 0 0 4px; }
+.order[hidden] { display: none; }
+
+.results { background: var(--surface-0); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; }
+.results p { margin: 4px 0; }
+.results h4 { margin: 12px 0 4px; }
+
+/* The "What is the bullwhip effect?" box under the title */
+.explainer { margin: 0 0 16px; max-width: 70ch; }
+.explainer summary { font-weight: 600; color: var(--accent); }
+header.site .explainer p, header.site .explainer ul { color: var(--text-primary); margin: 8px 0; }
+.explainer li { margin: 4px 0; }
+
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; }
+.tiles h3 { grid-column: 1 / -1; margin: 0; }
+.tiles h3 small { font-weight: 400; color: var(--text-secondary); margin-left: 6px; }
+.tile { border: 1px solid var(--border); border-left: 4px solid var(--c); border-radius: 8px; padding: 8px 12px; }
+.tile .label { display: block; color: var(--text-secondary); font-size: 0.85rem; }
+.tile .value { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* The charts */
+.charts { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.chart { margin: 0; }
+.chart figcaption { font-weight: 600; }
+.chart .unit { font-weight: 400; color: var(--text-secondary); }
+.legend { list-style: none; padding: 0; margin: 4px 0; display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.85rem; color: var(--text-secondary); }
+.swatch { display: inline-block; width: 14px; height: 2px; background: var(--c); vertical-align: middle; margin-right: 6px; }
+.swatch.dashed { background: repeating-linear-gradient(90deg, var(--c) 0 4px, transparent 4px 7px); }
+.chart-plot { position: relative; width: 100%; }
+.chart svg { display: block; overflow: visible; }
+.chart .grid line { stroke: var(--grid); stroke-width: 1; }
+.chart .grid line.zero { stroke: var(--text-secondary); }
+.chart .axis { fill: var(--text-secondary); font-size: 11px; }
+.chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .end-label { fill: var(--text-primary); font-size: 11px; }
+.chart .crosshair { stroke: var(--text-secondary); stroke-width: 1; }
+.chart .dot { stroke: var(--surface-1); stroke-width: 2; }
+.tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+  min-width: 140px;
+}
+.tooltip div { display: flex; align-items: center; gap: 4px; }
+.tooltip b { margin-left: auto; padding-left: 10px; font-variant-numeric: tabular-nums; }
+
+details { margin-top: 16px; }
+summary { cursor: pointer; color: var(--text-secondary); }
+.table-wrap { overflow-x: auto; max-height: 360px; }
+table { border-collapse: collapse; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 3px 8px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+th { position: sticky; top: 0; background: var(--surface-1); }
+
+/* Phones and small windows */
+@media (max-width: 760px) {
+  .chain { grid-template-columns: repeat(2, 1fr); }
+  .node + .node::before { display: none; }
+  .tiles { grid-template-columns: repeat(2, 1fr); }
+}
