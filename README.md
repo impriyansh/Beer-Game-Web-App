@@ -103,7 +103,7 @@ web/src/engine.js    the game itself: players, bots, demand and the bullwhip num
 web/src/chart.js     the line charts
 web/src/app.js       connects the game to the page
 test/                tests for the game
-.github/workflows/   runs the tests and puts the site online
+.github/workflows/   runs the tests, puts the site online, and has Claude review pull requests
 ```
 
 ## Where the data comes from
