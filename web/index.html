@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Beer Game: see the bullwhip effect</title>
+    <meta name="description" content="Play one role in a four-stage beer supply chain against three bots and watch the bullwhip effect happen." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8D%BA%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="site">
+      <h1>Beer Game</h1>
+      <p>
+        Run one stage of a beer supply chain while bots run the other three. You only see your own stock and the
+        orders that reach you. Keep costs low, and watch small changes in customer demand grow into big swings
+        upstream: the <em>bullwhip effect</em>.
+      </p>
+      <details class="explainer">
+        <summary>What is the bullwhip effect?</summary>
+        <p>
+          Picture cracking a whip. A small flick of your wrist turns into a huge snap at the far end. Supply chains
+          do the same thing with orders.
+        </p>
+        <p>
+          Say customers start buying 8 cases a week instead of 4. The retailer sees shelves emptying and orders a
+          bit extra to be safe. The wholesaler sees that bigger order and adds a bit extra of its own. By the time
+          the order reaches the factory, a small bump in what people buy has turned into a giant spike in what gets
+          brewed. A few weeks later all that beer arrives at once, everyone has far too much, and orders drop to
+          nothing.
+        </p>
+        <p>It happens for three simple reasons:</p>
+        <ul>
+          <li><b>Delays.</b> Beer you order today doesn't show up for weeks, so it feels like nothing is coming.</li>
+          <li>
+            <b>Forgetting what's on the way.</b> People look at their empty shelves and order again, even though
+            plenty is already on its way to them.
+          </li>
+          <li>
+            <b>Only seeing your neighbour.</b> Each player only sees orders from the player below, not what customers
+            really want, so everyone reacts to the others' panic.
+          </li>
+        </ul>
+        <p>
+          Real companies see this with everything from diapers to computer chips. The fix is the same as in this
+          game: be patient, and count what's already on its way before you order more.
+        </p>
+      </details>
+    </header>
+
+    <main>
+      <section id="setup" class="panel">
+        <h2>Set up a game</h2>
+        <form id="setup-form">
+          <fieldset>
+            <legend>Players</legend>
+            <label>Your role
+              <select name="role">
+                <option value="0">Retailer</option>
+                <option value="1">Wholesaler</option>
+                <option value="2">Distributor</option>
+                <option value="3">Factory</option>
+              </select>
+            </label>
+            <label>Bots play like
+              <select name="bot" id="bot-select"></select>
+            </label>
+            <label>Weeks <input name="weeks" type="number" min="4" max="104" value="36" /></label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Customer demand</legend>
+            <label>Pattern
+              <select name="demandType" id="demand-type">
+                <option value="step">Step (jumps once)</option>
+                <option value="constant">Constant</option>
+                <option value="random">Random</option>
+                <option value="seasonal">Seasonal</option>
+              </select>
+            </label>
+            <label data-demand="step constant seasonal">Base <input name="base" type="number" min="0" value="4" /></label>
+            <label data-demand="step">Jumps to <input name="stepTo" type="number" min="0" value="8" /></label>
+            <label data-demand="step">From week <input name="stepWeek" type="number" min="1" value="5" /></label>
+            <label data-demand="random">Min <input name="min" type="number" min="0" value="2" /></label>
+            <label data-demand="random">Max <input name="max" type="number" min="0" value="10" /></label>
+            <label data-demand="seasonal">Swing ± <input name="amplitude" type="number" min="0" value="3" /></label>
+            <label data-demand="seasonal">Period (weeks) <input name="period" type="number" min="2" value="12" /></label>
+            <label data-demand="random">Seed <input name="seed" type="number" value="42" /></label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Lead times (weeks)</legend>
+            <label>Order delay <input name="orderDelay" type="number" min="0" max="8" value="1" /></label>
+            <label>Shipping delay <input name="shippingDelay" type="number" min="1" max="8" value="2" /></label>
+            <label>Production delay <input name="productionDelay" type="number" min="1" max="8" value="2" /></label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Stock and costs</legend>
+            <label>Starting stock <input name="initialInventory" type="number" min="0" value="12" /></label>
+            <label>Holding cost per case <input name="holdingCost" type="number" min="0" step="0.1" value="0.5" /></label>
+            <label>Backlog cost per case <input name="backlogCost" type="number" min="0" step="0.1" value="1" /></label>
+          </fieldset>
+
+          <div class="actions">
+            <button type="submit" class="primary">Start game</button>
+            <button type="button" id="watch-bots">Watch four bots play</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="game" class="panel" hidden>
+        <div class="game-head">
+          <h2 id="week-label">Week 1</h2>
+          <label class="toggle"><input type="checkbox" id="reveal" /> Show the whole chain (teaching mode)</label>
+          <button type="button" id="restart">New game</button>
+        </div>
+
+        <ol id="chain" class="chain" aria-label="Supply chain, downstream to upstream"></ol>
+
+        <form id="order-form" class="order">
+          <p id="order-prompt"></p>
+          <label>Order from <span id="supplier-name">your supplier</span>
+            <input id="order-input" type="number" min="0" step="1" required autocomplete="off" />
+          </label>
+          <button type="submit" class="primary">Place order</button>
+          <button type="button" id="finish-bots" title="Bots take your seat for the remaining weeks">Let a bot finish</button>
+        </form>
+
+        <div id="results" class="results" hidden></div>
+
+        <div class="tiles" id="bullwhip" aria-live="polite"></div>
+        <div class="charts" id="charts"></div>
+
+        <details>
+          <summary>Week-by-week table</summary>
+          <div id="table-wrap" class="table-wrap"></div>
+        </details>
+      </section>
+    </main>
+
+    <footer class="site">
+      <p>
+        Rules follow the classic MIT Beer Distribution Game (Sterman, 1989). The bots that play like a typical person
+        copy how real players behaved in that study. Everything runs in your browser; nothing is sent anywhere.
+      </p>
+    </footer>
+
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>

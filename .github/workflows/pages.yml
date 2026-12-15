@@ -1,0 +1,61 @@
+name: Test and deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never cancel a deploy halfway through. Tests on pull requests can be cancelled
+# when a newer push arrives, but deploys on main wait their turn instead.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm test
+
+  # Packs up the web/ folder. This is its own job so the package is fully saved
+  # before the deploy job goes looking for it.
+  build:
+    if: github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      # Browsers keep an old copy of style.css and the scripts for a while, so
+      # after an update people could still see the old look. Adding this
+      # version's commit id to each file name makes the browser fetch the new one.
+      - name: Make browsers load the newest files
+        run: |
+          v="${GITHUB_SHA::7}"
+          sed -i "s#href=\"style.css\"#href=\"style.css?v=$v\"#; s#src=\"src/app.js\"#src=\"src/app.js?v=$v\"#" web/index.html
+          sed -i "s#from './\([a-z]*\).js'#from './\1.js?v=$v'#" web/src/app.js
+          grep -n "?v=" web/index.html web/src/app.js
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web
+
+  # Puts the package online. Only the web/ folder goes up.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

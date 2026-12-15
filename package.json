@@ -1,0 +1,10 @@
+{
+  "name": "beer-game",
+  "private": true,
+  "type": "module",
+  "description": "Browser-only Beer Game: play one supply-chain role against three bots.",
+  "scripts": {
+    "test": "node --test",
+    "start": "npx --yes serve web"
+  }
+}
